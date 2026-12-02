@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — MailLint</title>
+<meta name="description" content="What MailLint does and does not collect: no accounts, no domain logging, DNS queries sent directly from your browser to Cloudflare's public resolver.">
+<link rel="canonical" href="https://wish3333.github.io/maillint/privacy.html">
+<link rel="icon" href="icons/icon32.png" sizes="32x32">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="index.html"><img src="icons/icon32.png" alt="" width="28" height="28">MailLint</a>
+    <nav class="nav" aria-label="Main"><a href="index.html">Checker</a><a href="privacy.html">Privacy</a></nav>
+  </div>
+</header>
+
+<main class="wrap prose">
+  <h1>Privacy policy</h1>
+  <p class="byline">Last updated: 2 December 2026 · Applies to the MailLint website and the MailLint Chrome extension.</p>
+
+  <p>MailLint checks email authentication records (SPF, DKIM, DMARC and related DNS records) for a domain you choose. The whole design follows from one decision: the check runs on your device, so there is no MailLint database full of the domains people check.</p>
+
+  <h2>What happens when you run a check</h2>
+  <ul>
+    <li>Your browser sends the domain name to a public DNS resolver over HTTPS (DNS-over-HTTPS): <strong>Cloudflare 1.1.1.1</strong> at <code>https://cloudflare-dns.com/dns-query</code>, and, only if Cloudflare cannot be reached, <strong>Google Public DNS</strong> at <code>https://dns.google/resolve</code>. The resolver returns the TXT, MX and A records for that domain.</li>
+    <li>MailLint reads those answers in the page and works out the grade. The domain you typed is not sent to any MailLint server, because the checker does not have one in the request path.</li>
+    <li>The resolver receives your IP address, as it does for any DNS query, and handles it under <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's privacy policy</a> or <a href="https://policies.google.com/privacy" rel="noopener">Google's privacy policy</a>. We do not receive that query log.</li>
+  </ul>
+
+  <h2>What the extension stores</h2>
+  <p>The Chrome extension stores the following in your browser's extension storage (<code>chrome.storage.local</code>), on your device only:</p>
+  <ul>
+    <li>the last domain you checked, so the popup opens where you left off;</li>
+    <li>your watchlist (domains you chose to monitor, their last score and grade, and a short history of changes);</li>
+    <li>your schedule and notification preferences;</li>
+    <li>your plan state, if you activate one.</li>
+  </ul>
+  <p>This data is not synced to us and not visible to anyone else who uses Chrome on another device. Removing the extension deletes it. You can also clear individual entries from the extension's settings page.</p>
+
+  <h2>What we do not collect</h2>
+  <ul>
+    <li>No account, name, email address or password is required to use the checker.</li>
+    <li>No browsing history. The extension reads the address of the current tab only when you click its toolbar button, which is what the <code>activeTab</code> permission is for.</li>
+    <li>No page content, form data, cookies or mail content. MailLint never asks you to forward an email.</li>
+    <li>No advertising identifiers and no sale of data. There is nothing to sell.</li>
+  </ul>
+
+  <h2>Payments</h2>
+  <p>The Pro plan is not on sale yet. When it is, payment will be handled by a payment provider (for example Lemon Squeezy or ExtensionPay as merchant of record) and this page will name the provider, what it receives, and how licence checks work before any card is accepted.</p>
+
+  <h2>Hosting and server logs</h2>
+  <p>The website is served as static files by a hosting provider. Like any web server, it may record the IP address and user agent of requests in its standard access logs for security and uptime. We do not add third-party analytics scripts, tracking pixels or advertising tags to this site.</p>
+
+  <h2>Cookies and local storage</h2>
+  <p>The website sets no cookies. The extension uses <code>chrome.storage</code>, not cookies, for the settings described above.</p>
+
+  <h2>Children</h2>
+  <p>MailLint is a tool for people who manage domains and email. It is not directed at children under 13, and we do not knowingly collect information from them.</p>
+
+  <h2>Your choices</h2>
+  <ul>
+    <li><strong>Stop monitoring:</strong> remove a domain in the extension's settings, or remove the extension entirely.</li>
+    <li><strong>Ask a question or request deletion:</strong> open an issue at <a href="https://github.com/wish3333/maillint/issues">github.com/wish3333/maillint/issues</a>. Because checks are not stored on a server, there is usually nothing to delete beyond your own browser storage.</li>
+  </ul>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the date at the top changes and, for material changes, the extension's release notes will say so. The Chrome Web Store listing always links to this page.</p>
+
+  <h2>Who runs MailLint</h2>
+  <p>MailLint is an independent project operated from Seoul, Republic of Korea. Contact: <a href="https://github.com/wish3333/maillint/issues">github.com/wish3333/maillint/issues</a>.</p>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div><a href="index.html">Checker</a><a href="spf-lookup-limit.html">SPF lookup limit</a><a href="dmarc-policy-guide.html">DMARC policies</a></div>
+    <div>© 2026 MailLint</div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DMARC p=none vs quarantine vs reject: how to choose and when to move | MailLint</title>
+<meta name="description" content="What each DMARC policy actually does, what pct and sp change, and a practical schedule for moving from p=none to p=reject without losing legitimate mail.">
+<link rel="canonical" href="https://wish3333.github.io/maillint/dmarc-policy-guide.html">
+<meta property="og:title" content="DMARC policies: p=none, quarantine and reject">
+<meta property="og:description" content="A practical ramp from monitoring to enforcement, with the tags that matter and the mistakes that stall rollouts.">
+<meta property="og:type" content="article">
+<link rel="icon" href="icons/icon32.png" sizes="32x32">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "DMARC p=none vs quarantine vs reject: how to choose and when to move",
+  "datePublished": "2026-12-02",
+  "dateModified": "2026-12-02",
+  "author": { "@type": "Organization", "name": "MailLint" },
+  "publisher": { "@type": "Organization", "name": "MailLint" },
+  "mainEntityOfPage": "https://wish3333.github.io/maillint/dmarc-policy-guide.html"
+}
+</script>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="index.html"><img src="icons/icon32.png" alt="" width="28" height="28">MailLint</a>
+    <nav class="nav" aria-label="Main"><a href="index.html">Checker</a><a href="spf-lookup-limit.html">SPF limit</a><a class="cta" href="index.html#tool">Check a domain</a></nav>
+  </div>
+</header>
+
+<main class="wrap prose">
+  <h1>DMARC: p=none, quarantine or reject — and when to move</h1>
+  <p class="byline">Updated 2 December 2026 · 7 minute read</p>
+
+  <p>DMARC is one line of DNS that tells receivers what to do when a message fails authentication, and where to send the evidence. Choosing the policy is the whole decision: <code>p=none</code> observes, <code>p=quarantine</code> sends failures to spam, <code>p=reject</code> refuses them.</p>
+
+  <h2>What each policy actually does</h2>
+  <table class="checks">
+    <thead><tr><th scope="col">Policy</th><th scope="col">Receiver behaviour</th><th scope="col">Stops spoofing?</th><th scope="col">Right for</th></tr></thead>
+    <tbody>
+      <tr><td><code>p=none</code></td><td>Delivers regardless, may send reports</td><td>No</td><td>The first two to four weeks, and any domain whose senders are still being discovered</td></tr>
+      <tr><td><code>p=quarantine</code></td><td>Sends failures to spam or a quarantine folder</td><td>Mostly</td><td>Domains with clean reports that are not ready to lose a legitimate message entirely</td></tr>
+      <tr><td><code>p=reject</code></td><td>Refuses failures outright</td><td>Yes</td><td>Domains that know every legitimate sender, which is most domains after a clean ramp</td></tr>
+    </tbody>
+  </table>
+
+  <h2>A record that does its job</h2>
+  <pre><code>v=DMARC1; p=none; rua=mailto:dmarc@example.com; fo=1</code></pre>
+  <p>Four parts. <code>v=DMARC1</code> and <code>p=</code> are required. <code>rua=</code> is where aggregate reports go — without it you are operating blind, and you cannot safely tighten the policy. <code>fo=1</code> asks for a forensic report when SPF and DKIM both fail, which is useful but not universally honoured.</p>
+  <p>Tags worth knowing beyond those:</p>
+  <ul>
+    <li><code>sp=</code> — the policy for subdomains. Without it, subdomains inherit <code>p=</code>. If your marketing subdomain sends bulk mail, give it its own policy deliberately.</li>
+    <li><code>pct=</code> — applies the policy to a percentage of failing mail. <code>pct=25</code> with quarantine is a common half-step; it is also a common place to get stuck, because 75% of forged mail still arrives.</li>
+    <li><code>adkim=</code> / <code>aspf=</code> — alignment. <code>r</code> (relaxed, the default) accepts a subdomain of the From: domain; <code>s</code> (strict) demands an exact match. Start relaxed and tighten only when you control every sender.</li>
+    <li><code>ruf=</code> — forensic reports. Many receivers no longer send them, and they can contain personal data. Most senders skip it.</li>
+  </ul>
+
+  <h2>The ramp that works</h2>
+  <ol>
+    <li><strong>Week 0 — publish p=none with rua=.</strong> Keep it for two weeks minimum. Aggregate reports arrive within a day or two at most receivers, and they list every IP and domain sending as you.</li>
+    <li><strong>Week 2 — read the reports.</strong> Every source in them should be a sender you recognise: your mail provider, your CRM, your invoicing tool. Anything you cannot identify is either a forgotten integration or someone spoofing you. Spoofing sources are exactly what the policy exists for.</li>
+    <li><strong>Week 3 — fix the gaps.</strong> A legitimate sender that fails DMARC is usually a DKIM selector problem or an SPF include that is missing. Fix the authentication first; do not tighten the policy to hide it.</li>
+    <li><strong>Week 4 — quarantine at pct=25, then 100.</strong> Watch the reports for two weeks at each step. If a legitimate source appears in failures, drop back, fix, and resume.</li>
+    <li><strong>Week 8 — reject.</strong> Most domains can reach reject in about two months. After that, keep reading reports: new tools appear, and a new tool without DKIM will start failing immediately.</li>
+  </ol>
+
+  <h2>What Gmail and Yahoo require</h2>
+  <p>Since February 2024, bulk senders — more than 5,000 messages a day to Gmail accounts — must publish SPF and DKIM, publish DMARC (a policy of <code>p=none</code> is accepted), keep spam rates under 0.3%, and support one-click unsubscribe on marketing mail. Every other sender must at least authenticate with SPF or DKIM. These are floors, not goals: a domain at <code>p=none</code> satisfies the rule and still allows forged mail through.</p>
+
+  <h2>Four mistakes that stall the rollout</h2>
+  <ul>
+    <li><strong>Two DMARC records.</strong> Receivers ignore both. This happens when a consultant adds a record and nobody removes the old one.</li>
+    <li><strong>No rua= address.</strong> Without reports, tightening the policy is guesswork, and guesswork is how legitimate invoices end up in spam.</li>
+    <li><strong>Forgetting the subdomains.</strong> A strict root policy with a forgotten <code>mail.</code> subdomain that sends without DKIM produces failures you will only see in reports — if you asked for reports.</li>
+    <li><strong>Staying at p=none forever.</strong> It is the correct first step and a poor final state. Spoofed mail still reaches your customers’ inboxes with your name on it.</li>
+  </ul>
+
+  <h2>Check where you are now</h2>
+  <p>The checker shows your current policy, alignment and reporting addresses, and drafts the next record in the ramp — including a quarantine step at 25% rather than a jump straight to reject.</p>
+
+  <form class="tool" action="index.html" method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <label for="domain" style="position:absolute;left:-9999px">Domain</label>
+    <input id="domain" name="domain" type="text" inputmode="url" placeholder="yourdomain.com" spellcheck="false" style="flex:1 1 260px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:inherit">
+    <button class="btn" type="submit">Check DMARC</button>
+  </form>
+
+  <h2>Related</h2>
+  <ul>
+    <li><a href="spf-lookup-limit.html">The SPF 10 DNS lookup limit, explained</a></li>
+    <li><a href="index.html">Free SPF, DKIM and DMARC checker</a></li>
+  </ul>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div><a href="index.html">Checker</a><a href="privacy.html">Privacy</a></div>
+    <div>© 2026 MailLint</div>
+  </div>
+</footer>
+</body>
+</html>

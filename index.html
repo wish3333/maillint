@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPF, DKIM &amp; DMARC Checker — Free Email Authentication Test | MailLint</title>
+<meta name="description" content="Check any domain's SPF, DKIM and DMARC records in seconds. Recursive SPF lookup count against the 10-lookup limit, plain-English fixes you can paste into DNS. Free, no signup.">
+<link rel="canonical" href="https://wish3333.github.io/maillint/">
+<meta property="og:title" content="MailLint — is your email set up to reach the inbox?">
+<meta property="og:description" content="Free SPF, DKIM and DMARC check for any domain, with the recursive SPF lookup count and the exact records to fix.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wish3333.github.io/maillint/">
+<meta property="og:image" content="https://wish3333.github.io/maillint/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/icon32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/icon128.png">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "MailLint",
+      "url": "https://wish3333.github.io/maillint/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any (web browser)",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Free SPF, DKIM and DMARC checker that expands every SPF include to count DNS lookups against the 10-lookup limit, and drafts the records to fix what fails."
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What does an SPF, DKIM and DMARC check actually test?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It reads the DNS records that decide whether receiving servers trust your mail: the SPF record (which servers may send as your domain), the DKIM public key at the selector your provider uses (whether messages can be cryptographically signed), and the DMARC record (what receivers do when authentication fails, and where reports go). MailLint reads those records live over DNS-over-HTTPS and grades the result." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the SPF lookup count matter?",
+          "acceptedAnswer": { "@type": "Answer", "text": "RFC 7208 allows at most 10 DNS lookups per SPF evaluation, counting include, a, mx, ptr, exists and redirect. A single include can expand into many more lookups underneath it, so a record that looks like it has three includes can still exceed the limit. Once it does, receivers return a permanent error and mail fails authentication." }
+        },
+        {
+          "@type": "Question",
+          "name": "Do you store the domains I check?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The check runs in your browser: the domain name is sent to a public DNS resolver (Cloudflare 1.1.1.1, with Google Public DNS as a fallback) over HTTPS and the records come straight back to the page. There is no MailLint server in the path, no account, and no analytics on what you check." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this the same as an inbox placement test?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. A placement test sends a real message and reports which folder it landed in. MailLint checks the DNS and authentication layer, which is where most deliverability failures start and where the fix actually lives. The two are complementary." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does DMARC p=none protect my domain?",
+          "acceptedAnswer": { "@type": "Answer", "text": "p=none is monitoring only: it asks receivers to report failures but still deliver forged mail. It is the correct first step, because you need the reports before you can safely move to quarantine or reject. Bulk senders to Gmail (5,000+ messages a day) are required to publish DMARC, and p=none satisfies that requirement." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can DKIM be checked without knowing the selector?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Partly. DKIM keys live at selector._domainkey.yourdomain, and DNS cannot list which selectors exist. MailLint probes 24 common selectors (google, selector1, s1, k1, hs1 and others). If nothing is found, that is reported as unknown rather than as a failure, because a custom selector such as Amazon SES uses will not appear." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the checker</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="index.html"><img src="icons/icon32.png" alt="" width="28" height="28">MailLint</a>
+    <nav class="nav" aria-label="Main">
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#checks">What we check</a>
+      <a class="hide-sm" href="#faq">FAQ</a>
+      <a class="cta" href="#tool">Check a domain</a>
+    </nav>
+  </div>
+</header>
+
+<main id="tool">
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Free · no signup · runs in your browser</span>
+      <h1>Is your email set up to reach the inbox?</h1>
+      <p class="lead">Type a domain and see its SPF, DKIM and DMARC in one pass — including the recursive SPF lookup count that most checkers skip, and the exact records to paste into DNS.</p>
+      <p class="fine">Works for any domain, including a client's. Nothing but the domain name leaves your browser.</p>
+
+      <div class="tool">
+        <form id="check-form" autocomplete="off">
+          <label for="domain">Domain to check</label>
+          <input id="domain" name="domain" type="text" inputmode="url" spellcheck="false" placeholder="example.com" aria-describedby="tool-help">
+          <button id="check" class="btn" type="submit">Check domain</button>
+        </form>
+        <p id="tool-help" class="privacy-note">DNS queries go directly to Cloudflare 1.1.1.1 over HTTPS (Google Public DNS only as a fallback). No account, no tracking, no data stored on a server.</p>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+
+        <div id="result" class="result" hidden>
+          <div class="score-row">
+            <div id="grade" class="grade" aria-hidden="true">–</div>
+            <div>
+              <p class="score-title"><span id="score">0</span> / 100 <span id="grade-word" class="score-sub"></span></p>
+              <p class="score-sub" id="summary"></p>
+              <p class="score-meta" id="meta"></p>
+            </div>
+          </div>
+
+          <ul id="areas" class="areas"></ul>
+
+          <details class="panel">
+            <summary>SPF record and lookup tree</summary>
+            <div class="panel-body">
+              <pre class="record" id="spf-record"></pre>
+              <div class="tree" id="spf-tree"></div>
+            </div>
+          </details>
+
+          <details class="panel">
+            <summary>DKIM selectors</summary>
+            <div class="panel-body" id="dkim-body"></div>
+          </details>
+
+          <details class="panel">
+            <summary>DMARC record</summary>
+            <div class="panel-body">
+              <pre class="record" id="dmarc-record"></pre>
+              <div id="dmarc-body"></div>
+            </div>
+          </details>
+
+          <details class="panel">
+            <summary>Mail servers and DNS hygiene</summary>
+            <div class="panel-body" id="hygiene-body"></div>
+          </details>
+
+          <h2 style="font-size:17px;margin:18px 0 8px">What to fix, in order</h2>
+          <ol id="findings" class="findings"></ol>
+
+          <div id="senders" hidden>
+            <h2 style="font-size:17px;margin:18px 0 8px">Senders detected</h2>
+            <ul id="senders-list" class="chips"></ul>
+          </div>
+
+          <div class="share-row">
+            <button id="copy-link" class="btn secondary" type="button">Copy report link</button>
+            <a class="btn secondary" href="#agencies">Extension &amp; monitoring</a>
+            <span id="share-note" class="fine" style="font-size:13px;color:var(--ink-faint)"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="block" id="how">
+    <div class="wrap">
+      <h2>Why another checker?</h2>
+      <p class="sub">Free SPF checkers typically count the mechanisms on your root record and stop. That is the wrong number: the limit applies to the whole chain of includes, and the chain is where records quietly break.</p>
+      <div class="grid3">
+        <div class="card">
+          <span class="num">1</span>
+          <h3>The real lookup count</h3>
+          <p>Every <code>include:</code> is expanded recursively and priced. You see which sender costs four lookups, which branch pushes you past ten, and which include no longer resolves at all.</p>
+        </div>
+        <div class="card">
+          <span class="num">2</span>
+          <h3>Fixes, not just findings</h3>
+          <p>Each failure comes with the record to publish — a merged SPF record, a DMARC policy with a reporting address, the next step from <code>p=none</code> to quarantine — ready to copy.</p>
+        </div>
+        <div class="card">
+          <span class="num">3</span>
+          <h3>Nothing to sign up for</h3>
+          <p>The check runs in the page against live DNS. No test email to send, no domain handed to a vendor, no account that starts billing after a trial.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="checks">
+    <div class="wrap">
+      <h2>What the check covers</h2>
+      <p class="sub">Everything below is read from public DNS at the moment you press Check. Each line says what a failure means, not just that it failed.</p>
+      <table class="checks">
+        <thead><tr><th scope="col">Check</th><th scope="col">What it reads</th><th scope="col">Why it matters</th></tr></thead>
+        <tbody>
+          <tr><td>SPF</td><td>The <code>v=spf1</code> TXT record, expanded through every include and redirect</td><td>Lists the servers allowed to send as you, and fails loudly when the 10-lookup limit is exceeded</td></tr>
+          <tr><td>DKIM</td><td>Public keys at 24 common selectors under <code>_domainkey</code></td><td>Shows whether a signing key is published, and whether it has been revoked</td></tr>
+          <tr><td>DMARC</td><td><code>_dmarc</code> record, policy, alignment, reporting addresses</td><td>Decides what receivers do with forged mail, and whether you get reports</td></tr>
+          <tr><td>MX</td><td>Mail exchangers, including null MX</td><td>A domain that cannot receive mail bounces replies and looks suspicious to filters</td></tr>
+          <tr><td>DNSSEC</td><td>Whether the resolver validated the zone</td><td>Unsigned DNS lets an attacker rewrite your SPF or DMARC answer</td></tr>
+          <tr><td>MTA-STS / TLS-RPT / BIMI</td><td>Their TXT records</td><td>Optional, but cheap wins for transport security and brand display</td></tr>
+        </tbody>
+      </table>
+      <p class="fine" style="font-size:13px;color:var(--ink-faint);margin-top:14px">Not included: inbox placement, blocklist status, and DMARC aggregate report parsing. Those need a message or a reporting feed, and this checker deliberately does not ask for either.</p>
+    </div>
+  </section>
+
+  <section class="block" id="agencies">
+    <div class="wrap">
+      <h2>For agencies and anyone with more than one domain</h2>
+      <p class="sub">The Chrome extension adds monitoring: it re-checks your domains on a schedule from your own browser, puts the worst grade on the toolbar badge, and notifies you when a grade drops. Watchlists stay in the browser, so no client domain is ever uploaded.</p>
+      <div class="grid3">
+        <div class="card"><h3>Free</h3><p>Unlimited one-off checks, the full SPF tree, and every fix. One monitored domain, checked daily.</p></div>
+        <div class="card"><h3>Pro — $7/month (planned)</h3><p>25 monitored domains, six-hour checks, change history and CSV export. Priced against DMARC suites that start around $36/month for two domains.</p></div>
+        <div class="card"><h3>Agency</h3><p>White-label PDF of a check, and a shared watchlist for a team. Not built yet — tell us if it is what you need.</p></div>
+      </div>
+      <p class="fine" style="font-size:13px;color:var(--ink-faint);margin-top:16px">Monitoring is DNS-level: it catches a record that disappears, a policy that loosens, or an include that stops resolving. It does not parse DMARC aggregate reports — those need a reporting address that receives mail.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h2>Check the domain you actually send from</h2>
+          <p>Start with the domain in your From: address. If it is healthy, check the one your email platform sends marketing from — that is usually where the 10-lookup limit is spent.</p>
+        </div>
+        <a class="btn" href="#tool">Run a check</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq">
+    <div class="wrap">
+      <h2>Questions people ask before they trust a checker</h2>
+      <div class="faq">
+        <details><summary>What does an SPF, DKIM and DMARC check actually test?</summary><div class="panel-body"><p>It reads the DNS records that decide whether receiving servers trust your mail: which servers may send as your domain (SPF), whether messages can be cryptographically signed (DKIM), and what receivers do when authentication fails (DMARC). MailLint reads them live and grades the result out of 100.</p></div></details>
+        <details><summary>Why does the SPF lookup count matter?</summary><div class="panel-body"><p>SPF allows at most 10 DNS lookups per evaluation, counting include, a, mx, ptr, exists and redirect. Includes expand: one include can add three more. Exceed the limit and receivers return a permanent error, which most treat as an authentication failure — your mail lands in spam with nothing in your logs to explain it.</p></div></details>
+        <details><summary>Do you store the domains I check?</summary><div class="panel-body"><p>No. The browser queries Cloudflare's public resolver directly and the records come back to the page. There is no MailLint server in the path and no analytics on what you type.</p></div></details>
+        <details><summary>Is this an inbox placement test?</summary><div class="panel-body"><p>No. Placement tests send a real message and report which folder it reached. This checks the authentication layer, which is where most failures start. Use both: fix the records here, then test placement if mail still misses.</p></div></details>
+        <details><summary>Does DMARC p=none protect my domain?</summary><div class="panel-body"><p>Not on its own — p=none asks receivers to report failures but still deliver forged mail. It is the right first step because the reports tell you which senders are legitimate. Once they look clean, move to quarantine, then reject.</p></div></details>
+        <details><summary>Can DKIM be checked without knowing the selector?</summary><div class="panel-body"><p>Partly. Selectors cannot be listed from DNS, so MailLint probes 24 common ones. If none is found the result is "unknown", not "missing", because a custom selector will not appear. Your provider's console has the selector it signs with.</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap">
+      <p class="affiliate"><strong>Tool we recommend if you send cold email:</strong> once SPF, DKIM and DMARC pass, the next bottleneck is usually sending infrastructure. <a href="https://instantly.ai" rel="noopener nofollow" target="_blank">Instantly</a> is the platform most of the agencies we hear from use for inbox rotation and warmup. Some links on this site are affiliate links; if you buy through one we may earn a commission, at no extra cost to you.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div>
+      <a href="index.html">MailLint</a>
+      <a href="spf-lookup-limit.html">SPF lookup limit</a>
+      <a href="dmarc-policy-guide.html">DMARC policies</a>
+      <a href="privacy.html">Privacy</a>
+    </div>
+    <div>Checks run against Cloudflare 1.1.1.1. Not affiliated with Google, Yahoo or any mail provider.</div>
+  </div>
+</footer>
+
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

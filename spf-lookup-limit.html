@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPF 10 DNS lookup limit: why you get permerror and how to fix it | MailLint</title>
+<meta name="description" content="SPF allows 10 DNS lookups per check. Includes expand underneath your root record, so a short-looking record can still fail. Here is how the counting works and how to fix an SPF permerror.">
+<link rel="canonical" href="https://wish3333.github.io/maillint/spf-lookup-limit.html">
+<meta property="og:title" content="The SPF 10 DNS lookup limit, explained">
+<meta property="og:description" content="Why a short SPF record can still return permerror, how includes are counted, and four ways to fix it.">
+<meta property="og:type" content="article">
+<link rel="icon" href="icons/icon32.png" sizes="32x32">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "SPF 10 DNS lookup limit: why you get permerror and how to fix it",
+  "datePublished": "2026-12-02",
+  "dateModified": "2026-12-02",
+  "author": { "@type": "Organization", "name": "MailLint" },
+  "publisher": { "@type": "Organization", "name": "MailLint" },
+  "mainEntityOfPage": "https://wish3333.github.io/maillint/spf-lookup-limit.html"
+}
+</script>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="index.html"><img src="icons/icon32.png" alt="" width="28" height="28">MailLint</a>
+    <nav class="nav" aria-label="Main"><a href="index.html">Checker</a><a href="dmarc-policy-guide.html">DMARC guide</a><a class="cta" href="index.html#tool">Check a domain</a></nav>
+  </div>
+</header>
+
+<main class="wrap prose">
+  <h1>SPF’s 10 DNS lookup limit: why a short record still fails</h1>
+  <p class="byline">Updated 2 December 2026 · 6 minute read</p>
+
+  <p>If mail from your domain is landing in spam and your SPF record looks fine, the lookup count is the first thing to check. It is the most common cause of the error receivers call <code>permerror</code>, and it is invisible in every control panel that shows you a record without expanding it.</p>
+
+  <h2>The rule, in one paragraph</h2>
+  <p>RFC 7208 — the SPF specification — says a single SPF evaluation may not cause more than <strong>10 DNS lookups</strong>. The mechanisms that count are <code>include</code>, <code>a</code>, <code>mx</code>, <code>ptr</code>, <code>exists</code>, and the <code>redirect</code> modifier. Each one counts as one lookup for the record it appears in. The catch: an <code>include:</code> pulls in another record, and everything in <em>that</em> record counts too, recursively.</p>
+  <p>There is a second, quieter limit: <strong>2 void lookups</strong>. A void lookup is a query that returns no answer — a mechanism pointing at a host that no longer exists. Two are tolerated; the third can fail the check on its own.</p>
+
+  <h2>Why “we only have four includes” can still be over</h2>
+  <p>Take a record that looks modest:</p>
+  <pre><code>v=spf1 include:_spf.google.com include:spf.protection.outlook.com
+       include:servers.mcsv.net include:_spf.salesforce.com ~all</code></pre>
+  <p>That is four lookups on the surface. But each include resolves to a record of its own, and those records contain includes too — provider infrastructure is spread across many senders. A file that reads as 4 on your DNS page can evaluate as 11 or 12, which is a permanent error for every receiver doing the check properly.</p>
+  <p>The only honest number comes from walking the chain: fetch each include target, count its mechanisms, follow its includes, and add a redirect if one is present and no <code>all</code> mechanism ends the record. That is what MailLint does, and it shows the cost per branch so you can see which sender is expensive.</p>
+
+  <h2>What the receiver does when you exceed it</h2>
+  <p>It returns <code>permerror</code>. Because a permanent error is not a pass, most receivers treat the message as unauthenticated. With DMARC in place, that can mean quarantine or rejection. Without DMARC, it usually means the spam folder and a sender reputation that slowly degrades.</p>
+  <p>The frustrating part is that nothing in your outbound setup changes. A marketing platform adds a new include to its own record, your count crosses ten, and deliverability drops without a single change on your side. This is why the count is worth monitoring rather than checking once.</p>
+
+  <h2>Four fixes, in order of preference</h2>
+
+  <h3>1. Delete senders you no longer use</h3>
+  <p>Most records carry at least one include for a tool that was cancelled or a platform that has moved. Removing an unused include is free, has no side effects, and often buys two or three lookups. Ask: does anything actually send through this service today?</p>
+
+  <h3>2. Consolidate overlapping platforms</h3>
+  <p>Three tools that each send transactional mail is three includes. If one platform can do all three jobs, the record gets shorter and the failure surface gets smaller. This is an organisational change, but it is the most durable fix.</p>
+
+  <h3>3. Move bulk mail to a subdomain</h3>
+  <p>Put newsletter and marketing traffic on <code>mail.example.com</code> or <code>news.example.com</code> with its own SPF and DMARC records. The root domain keeps a short record for business mail, and each channel is judged on its own reputation. Receivers treat the subdomain as a separate sender, which is usually what you want when a campaign misbehaves.</p>
+
+  <h3>4. Flatten the record</h3>
+  <p>Flattening resolves every include to IP ranges and publishes them directly, so the receiver does no includes at all. It works, and dedicated services charge from around $37 a month for it. Two costs to understand before you do it: the record grows long (some DNS hosts truncate long TXT records), and it goes stale the moment a provider changes its ranges — so something has to keep refreshing it. Flattening moves the risk from “too many lookups” to “out-of-date IPs”, which is a better risk only if it is automated.</p>
+
+  <h2>What not to do</h2>
+  <ul>
+    <li><strong>Publish two SPF records.</strong> Two <code>v=spf1</code> records is a permerror regardless of how few lookups each one uses. Merge them into one.</li>
+    <li><strong>End with <code>+all</code>.</strong> It authorises the entire internet to send as you. If you see it, treat it as an incident.</li>
+    <li><strong>Trust a counter that only reads the root record.</strong> That number is the one that flatters the record and misses the failure.</li>
+    <li><strong>Raise the limit.</strong> There is no such setting. The limit is on the receiver’s side.</li>
+  </ul>
+
+  <h2>How to see your own count in ten seconds</h2>
+  <p>Enter your domain below. The result expands every include, prices each branch, and tells you how many lookups are left — plus the branches worth removing first.</p>
+
+  <form class="tool" action="index.html" method="get" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <label for="domain" style="position:absolute;left:-9999px">Domain</label>
+    <input id="domain" name="domain" type="text" inputmode="url" placeholder="yourdomain.com" spellcheck="false" style="flex:1 1 260px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font:inherit">
+    <button class="btn" type="submit">Check SPF lookups</button>
+  </form>
+
+  <h2>Related</h2>
+  <ul>
+    <li><a href="dmarc-policy-guide.html">DMARC p=none, quarantine or reject: how to choose</a></li>
+    <li><a href="index.html">The free SPF, DKIM and DMARC checker</a></li>
+  </ul>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div><a href="index.html">Checker</a><a href="privacy.html">Privacy</a></div>
+    <div>© 2026 MailLint</div>
+  </div>
+</footer>
+</body>
+</html>

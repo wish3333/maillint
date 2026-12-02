@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wish3333.github.io/maillint/sitemap.xml
