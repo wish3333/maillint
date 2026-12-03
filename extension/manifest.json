@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "MailLint — SPF, DKIM & DMARC Checker",
+  "short_name": "MailLint",
+  "version": "1.0.0",
+  "description": "Audit any site's SPF, DKIM and DMARC in one click: recursive SPF lookup count, plain-English fixes, no account.",
+  "homepage_url": "https://wish3333.github.io/maillint/",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "MailLint: check this site's email setup",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://cloudflare-dns.com/*",
+    "https://dns.google/*"
+  ]
+}

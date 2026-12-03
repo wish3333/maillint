@@ -3,12 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DMARC p=none vs quarantine vs reject: how to choose and when to move | MailLint</title>
+<title>DMARC p=none vs quarantine vs reject — and when to move</title>
 <meta name="description" content="What each DMARC policy actually does, what pct and sp change, and a practical schedule for moving from p=none to p=reject without losing legitimate mail.">
 <link rel="canonical" href="https://wish3333.github.io/maillint/dmarc-policy-guide.html">
 <meta property="og:title" content="DMARC policies: p=none, quarantine and reject">
 <meta property="og:description" content="A practical ramp from monitoring to enforcement, with the tags that matter and the mistakes that stall rollouts.">
 <meta property="og:type" content="article">
+<meta property="og:url" content="https://wish3333.github.io/maillint/dmarc-policy-guide.html">
+<meta property="og:image" content="https://wish3333.github.io/maillint/og.png">
+<meta property="og:site_name" content="MailLint">
+<meta property="og:image:alt" content="MailLint — free SPF, DKIM and DMARC checker, no account, runs in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DMARC p=none vs quarantine vs reject — and when to move">
+<meta name="twitter:description" content="What each DMARC policy actually does, what pct and sp change, and a practical schedule for moving from p=none to p=reject without losing legitimate mail.">
+<meta name="twitter:image" content="https://wish3333.github.io/maillint/og.png">
 <link rel="icon" href="icons/icon32.png" sizes="32x32">
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">
@@ -88,6 +96,11 @@
     <button class="btn" type="submit">Check DMARC</button>
   </form>
 
+  <aside class="rec">
+    <p class="rec-title">Once the policy is enforced</p>
+    <p>Enforcement stops forged mail, but it does not make your own outbound land. If the next step is sending more of it, <a href="https://instantly.ai/" data-affiliate="instantly" rel="sponsored noopener noreferrer" target="_blank">Instantly</a> handles inbox rotation and warmup at volume, and <a href="https://www.lemlist.com/" data-affiliate="lemlist" rel="sponsored noopener noreferrer" target="_blank">lemlist</a> covers sequences and personalisation for a smaller team. Both are commercial links: we may earn a commission if you sign up through one, at no extra cost to you.</p>
+  </aside>
+
   <h2>Related</h2>
   <ul>
     <li><a href="spf-lookup-limit.html">The SPF 10 DNS lookup limit, explained</a></li>
@@ -97,9 +110,10 @@
 
 <footer class="site-foot">
   <div class="wrap">
-    <div><a href="index.html">Checker</a><a href="privacy.html">Privacy</a></div>
+    <div><a href="index.html">Checker</a><a href="privacy.html">Privacy</a><a href="https://wish3333.github.io/">More free tools</a></div>
     <div>© 2026 MailLint</div>
   </div>
 </footer>
+<script src="affiliates.js"></script>
 </body>
 </html>

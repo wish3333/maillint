@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MailLint settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="" width="32" height="32">
+        <div>
+          <h1>MailLint</h1>
+          <p>Email authentication checks that run in your browser.</p>
+        </div>
+      </div>
+      <span id="plan-pill" class="pill">Free build</span>
+    </header>
+
+    <section class="card" aria-labelledby="watch-title">
+      <div class="card-head">
+        <h2 id="watch-title">Monitored domains</h2>
+        <button id="check-all" class="secondary" type="button">Check now</button>
+      </div>
+      <p class="muted" id="watch-help">MailLint re-checks these domains on a schedule and puts the worst grade on the toolbar badge.</p>
+
+      <form id="add-form" class="add-row" autocomplete="off">
+        <label class="sr-only" for="add-domain">Domain to monitor</label>
+        <input id="add-domain" type="text" placeholder="example.com" spellcheck="false">
+        <button class="primary" type="submit">Monitor</button>
+      </form>
+
+      <p id="notice" class="notice" role="status" aria-live="polite"></p>
+
+      <table class="table">
+        <thead>
+          <tr><th scope="col">Domain</th><th scope="col">Grade</th><th scope="col">Score</th><th scope="col">Last check</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+        </thead>
+        <tbody id="watch-rows"></tbody>
+      </table>
+      <p id="empty" class="muted" hidden>Nothing monitored yet. Add a domain above, or use “Monitor this domain” in the popup.</p>
+
+      <div class="row-actions">
+        <button id="export" class="secondary" type="button">Export CSV</button>
+        <span class="muted" id="last-run"></span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="settings-title">
+      <h2 id="settings-title">Schedule</h2>
+      <div class="field">
+        <label for="interval">Check every</label>
+        <select id="interval">
+          <option value="1440">Day</option>
+          <option value="10080">Week</option>
+          <option value="360">6 hours (Pro)</option>
+        </select>
+      </div>
+      <label class="check">
+        <input id="notifications" type="checkbox">
+        Show a desktop notification when a grade drops
+      </label>
+      <p class="muted">Checks run from this browser. If Chrome is closed at the scheduled time, the next check happens when it opens again.</p>
+    </section>
+
+    <section class="card" aria-labelledby="plan-title">
+      <h2 id="plan-title">Plan</h2>
+      <p id="plan-text" class="muted"></p>
+      <div class="plan-grid">
+        <div class="plan">
+          <h3>Free</h3>
+          <p class="price">$0</p>
+          <ul>
+            <li>Unlimited one-off checks</li>
+            <li>Full SPF lookup tree and fixes</li>
+            <li>Daily monitoring of 1 domain</li>
+          </ul>
+        </div>
+        <div class="plan featured">
+          <h3>Pro</h3>
+          <p class="price">$7<span>/month</span></p>
+          <ul>
+            <li>25 monitored domains</li>
+            <li>6-hour checks</li>
+            <li>Change history and CSV export</li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted small">This build has no payment integration yet. Checklists and the launch plan live in the handoff notes; before publishing, connect a licence check (ExtensionPay or Lemon Squeezy) and remove the test switch below.</p>
+      <div class="test-switch">
+        <button id="toggle-pro" class="secondary" type="button">Unlock Pro for testing</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Privacy</h2>
+      <p class="muted">A check sends only the domain name to Cloudflare's public DNS resolver over HTTPS (1.1.1.1). No page content, no browsing history, no account, no MailLint server. Watchlists are stored in this browser's extension storage.</p>
+      <p class="muted"><a href="https://wish3333.github.io/maillint/privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
+    </section>
+  </main>
+  <script src="lib/engine.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

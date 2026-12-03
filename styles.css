@@ -180,6 +180,13 @@ table.checks td:first-child { font-weight: 600; white-space: nowrap; }
 
 .affiliate { border: 1px dashed #cbd5e1; border-radius: 12px; padding: 16px 18px; background: var(--bg-soft); font-size: 14px; color: var(--ink-soft); }
 .affiliate strong { color: var(--ink); }
+.card-link { margin-top: 12px !important; }
+.card-link a { color: #0f766e; font-weight: 650; text-decoration: none; }
+.card-link a:hover, .card-link a:focus-visible { text-decoration: underline; }
+.rec { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 12px; background: var(--bg-soft); padding: 16px 18px; margin: 26px 0 8px; }
+.rec p { margin: 0; font-size: 14.5px; color: var(--ink-soft); }
+.rec .rec-title { font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.rec a { color: #0f766e; font-weight: 600; }
 
 footer.site-foot { padding: 30px 0 50px; border-top: 1px solid var(--line); color: var(--ink-faint); font-size: 13.5px; }
 footer.site-foot .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
