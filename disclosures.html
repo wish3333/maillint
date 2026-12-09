@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disclaimer and affiliate disclosure — MailLint</title>
+<meta name="description" content="MailLint is informational, not legal, financial or tax advice. Checks run in your browser against a public DNS resolver; nothing you type is stored on a MailLint server. Some outbound links may be affiliate links.">
+<link rel="canonical" href="https://wish3333.github.io/maillint/disclosures.html">
+<meta property="og:title" content="Disclaimer and affiliate disclosure — MailLint">
+<meta property="og:description" content="Informational use only, client-side processing, and which links may be affiliate links.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wish3333.github.io/maillint/disclosures.html">
+<meta property="og:image" content="https://wish3333.github.io/maillint/og.png">
+<meta property="og:site_name" content="MailLint">
+<meta property="og:image:alt" content="MailLint — free SPF, DKIM and DMARC checker, no account, runs in your browser">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Disclaimer and affiliate disclosure — MailLint">
+<meta name="twitter:description" content="Informational use only, client-side processing, and which links may be affiliate links.">
+<meta name="twitter:image" content="https://wish3333.github.io/maillint/og.png">
+<link rel="icon" href="icons/icon32.png" sizes="32x32">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="index.html"><img src="icons/icon32.png" alt="" width="28" height="28">MailLint</a>
+    <nav class="nav" aria-label="Main"><a href="index.html">Checker</a><a href="privacy.html">Privacy</a><a href="disclosures.html">Disclosures</a></nav>
+  </div>
+</header>
+
+<main class="wrap prose">
+  <h1>Disclaimer and disclosures</h1>
+  <p class="byline">Last updated: 9 December 2026 · Applies to the MailLint website and the MailLint Chrome extension.</p>
+
+  <h2 id="disclaimer">Not legal, financial or tax advice</h2>
+  <p>MailLint reads the public DNS records that decide whether mail sent from a domain is authenticated — SPF, DKIM, DMARC and the records around them — and grades how they are configured. That grade is <strong>informational only</strong>. It is not legal, financial, tax, security or deliverability advice, and it is not a promise that mail will reach an inbox, stay out of spam or pass a provider's bulk-sender requirements.</p>
+  <ul>
+    <li>DNS records are read at the moment you press the button. A domain owner can change them a minute later, and a record we could not fetch may still exist behind a resolver that was slow or blocking.</li>
+    <li>Provider rules differ and change without notice (Gmail, Yahoo, Microsoft and others each publish their own). Follow the provider's current documentation and your own mail administrator before you rely on a score.</li>
+    <li>MailLint is an independent project. It is not affiliated with, endorsed by or sponsored by Google, Yahoo, Microsoft, Cloudflare or any mail provider; those names are trademarks of their owners and are used only to describe the services being checked against.</li>
+  </ul>
+
+  <h2 id="privacy">Client-side processing, in short</h2>
+  <p><strong>What you type is checked in your browser and is not sent to or stored on a MailLint server.</strong> The domain you enter goes to a public DNS resolver over HTTPS — Cloudflare 1.1.1.1, and Google Public DNS as a fallback — because that is the only way to read the records; the resolver sees the query and your IP address as it would for any lookup, and we do not receive that log. There is no account, no upload, no analytics, no advertising pixel and no tracking cookie on this site. The extension keeps its last domain, watchlist and settings in your browser's own extension storage, on your device, and removing the extension deletes them.</p>
+  <p>The full policy, including what the extension stores and how to delete it, is the <a href="privacy.html">MailLint privacy policy</a>.</p>
+
+  <h2 id="affiliate">Affiliate disclosure</h2>
+  <p>Some outbound links on this site — to a DNS, deliverability or email-security service, for example — may be affiliate links. <strong>If you sign up or buy through one, MailLint may earn a commission at no extra cost to you.</strong> Where a link of that kind exists, the page says so.</p>
+  <ul>
+    <li>A commission never changes a result: the checker grades the records it reads, and the explanation of a failure is the same whether or not a partner pays.</li>
+    <li>No one pays for placement, ordering or a recommendation, and no partner sees the domains you check.</li>
+    <li>No affiliate link is active today unless the page it sits on says it is. When one is added, this page and that page are updated together.</li>
+  </ul>
+
+  <h2>Corrections</h2>
+  <p>If a record, a rule or a provider requirement has moved, tell us with a source at <a href="https://github.com/wish3333/maillint/issues">github.com/wish3333/maillint/issues</a>. That is also the place to ask a question about this page.</p>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div><a href="index.html">Checker</a><a href="spf-lookup-limit.html">SPF lookup limit</a><a href="dmarc-policy-guide.html">DMARC policies</a><a href="privacy.html">Privacy</a><a href="disclosures.html">Disclosures</a><a href="https://wish3333.github.io/">More free tools</a></div>
+    <div>Not legal, financial or tax advice. Checks run in your browser against Cloudflare 1.1.1.1; the domain you type is not stored on a MailLint server.</div>
+  </div>
+</footer>
+</body>
+</html>

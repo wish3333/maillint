@@ -191,6 +191,7 @@ table.checks td:first-child { font-weight: 600; white-space: nowrap; }
 footer.site-foot { padding: 30px 0 50px; border-top: 1px solid var(--line); color: var(--ink-faint); font-size: 13.5px; }
 footer.site-foot .wrap { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
 footer.site-foot a { color: var(--ink-soft); text-decoration: none; margin-right: 14px; }
+footer.site-foot .legal { flex-basis: 100%; margin: 6px 0 0; max-width: 92ch; color: var(--ink-faint); font-size: 12.5px; line-height: 1.6; }
 
 .status { margin: 14px 0 0; }
 .status.error { color: var(--fail); background: var(--fail-bg); border: 1px solid #fecaca; border-radius: 10px; padding: 10px 12px; }
